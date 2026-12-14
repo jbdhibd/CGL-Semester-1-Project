@@ -1,0 +1,14 @@
+[gd_scene format=3 uid="uid://ciya8pq5gfho"]
+
+[ext_resource type="Script" uid="uid://brcq1vxoghpnd" path="res://scripts/UI/debug_label.gd" id="1_33ww2"]
+
+[node name="debugLabel" type="HBoxContainer" unique_id=141269421]
+script = ExtResource("1_33ww2")
+
+[node name="text" type="Label" parent="." unique_id=102936120]
+layout_mode = 2
+text = "current state:"
+
+[node name="value" type="Label" parent="." unique_id=1591782820]
+layout_mode = 2
+text = "value"

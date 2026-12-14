@@ -1,0 +1,89 @@
+[gd_scene format=3 uid="uid://d0ndpvt7csb58"]
+
+[ext_resource type="Script" uid="uid://bxcnl8bj7vjc7" path="res://scripts/player/playerMovementComponent.gd" id="1_8afob"]
+[ext_resource type="Script" uid="uid://co4vjcssatl5e" path="res://scripts/player/player.gd" id="1_dovo2"]
+[ext_resource type="Curve" uid="uid://5o4q4agid8xp" path="res://resources/curves/wallRunYPosition.tres" id="3_0owmy"]
+[ext_resource type="Script" uid="uid://bawcfewvitjah" path="res://scripts/player/playerInputComponent.gd" id="3_gmlin"]
+[ext_resource type="Script" uid="uid://bytepxe2hl5d7" path="res://scripts/player/playerCameraComponent.gd" id="4_lvxji"]
+[ext_resource type="Curve" uid="uid://drsjg0x1m5b4l" path="res://resources/curves/slideFriction.tres" id="4_qek5x"]
+[ext_resource type="Script" uid="uid://b33178ue3eiei" path="res://scripts/player/playerStateMachine.gd" id="5_p47bc"]
+[ext_resource type="Script" uid="uid://ccmii0d4h6nru" path="res://scripts/player/debugUI.gd" id="6_0owmy"]
+[ext_resource type="Script" uid="uid://bi7ry0og5f0pu" path="res://scripts/player/playerCollisionComponent.gd" id="7_5gtgg"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_rhnro"]
+margin = 0.1
+height = 2.5
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_rhnro"]
+height = 2.5
+
+[node name="Player" type="CharacterBody3D" unique_id=2030311393]
+script = ExtResource("1_dovo2")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1298568552]
+shape = SubResource("CapsuleShape3D_rhnro")
+
+[node name="CameraPivot" type="Node3D" parent="." unique_id=991121018]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.87, 0)
+
+[node name="Camera3D" type="Camera3D" parent="CameraPivot" unique_id=1517979441]
+current = true
+fov = 80.0
+
+[node name="PlayerMovementComponent" type="Node" parent="." unique_id=1506505013 node_paths=PackedStringArray("InputComponent", "CameraComponent", "JumpRay")]
+script = ExtResource("1_8afob")
+InputComponent = NodePath("../PlayerInputComponent")
+CameraComponent = NodePath("../PlayerCameraComponent")
+JumpRay = NodePath("../JumpRay")
+wallRunYPositionCurve = ExtResource("3_0owmy")
+slideFrictionCurve = ExtResource("4_qek5x")
+metadata/_custom_type_script = "uid://bxcnl8bj7vjc7"
+
+[node name="PlayerInputComponent" type="Node" parent="." unique_id=1110911269]
+script = ExtResource("3_gmlin")
+metadata/_custom_type_script = "uid://bawcfewvitjah"
+
+[node name="PlayerCameraComponent" type="Node" parent="." unique_id=333734637 node_paths=PackedStringArray("pivot")]
+script = ExtResource("4_lvxji")
+pivot = NodePath("../CameraPivot")
+metadata/_custom_type_script = "uid://bytepxe2hl5d7"
+
+[node name="PlayerCollisionComponent" type="Node" parent="." unique_id=1750381888 node_paths=PackedStringArray("collisionShape", "headPosition")]
+script = ExtResource("7_5gtgg")
+collisionShape = NodePath("../CollisionShape3D")
+headPosition = NodePath("../CameraPivot")
+metadata/_custom_type_script = "uid://bi7ry0og5f0pu"
+
+[node name="STATE_MACHINE" type="Node" parent="." unique_id=1752845841 node_paths=PackedStringArray("MovementComponent", "CameraComponent", "CollisionComponent")]
+script = ExtResource("5_p47bc")
+MovementComponent = NodePath("../PlayerMovementComponent")
+CameraComponent = NodePath("../PlayerCameraComponent")
+CollisionComponent = NodePath("../PlayerCollisionComponent")
+metadata/_custom_type_script = "uid://b33178ue3eiei"
+
+[node name="JumpRay" type="RayCast3D" parent="." unique_id=2132577770]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2431265, 0)
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=1635494226]
+
+[node name="Debug" type="Control" parent="UI" unique_id=2068051521]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_0owmy")
+
+[node name="SectionOne" type="VBoxContainer" parent="UI/Debug" unique_id=618517338]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=2087563929]
+visible = false
+mesh = SubResource("CapsuleMesh_rhnro")
