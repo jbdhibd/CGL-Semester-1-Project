@@ -16,9 +16,9 @@ class_name PlayerCameraComponent
 @export_group("Camera Effects")
 @export_subgroup("Camera WASD Tilt")
 
-@export var forwardTilt:float = 0.6
+@export var forwardTilt:float = 1.7
 @export var sidewaysTilt:float = 0.4
-@export var maxForwardTilt:float = 1.2
+@export var maxForwardTilt:float = 2.0
 @export var maxSidewaysTilt:float = 1.4
 @export var tiltSmoothingWeight:float = 0.1
 @export var tiltStopMinSpeed:float = 15

@@ -10,7 +10,8 @@ enum STATE{
 	GROUND,
 	AIR,
 	SLIDING,
-	WALLRUNNING
+	WALLRUNNING,
+	SLAM
 }
 
 
@@ -33,6 +34,9 @@ func initialize_state():
 		MovementComponent.startOfWallRunInitialize()
 	
 	if currentState == STATE.SLIDING:
+		if !player.is_on_floor():
+			change_state(STATE.SLAM)
+		
 		MovementComponent.slideInitialize()
 		CameraComponent.calculateSlideTiltSign()
 	
@@ -44,7 +48,7 @@ func initialize_state():
 
 
 func manage_states(delta:float):
-	if currentState != STATE.SLIDING:
+	if currentState != STATE.SLIDING and currentState != STATE.SLAM:
 		MovementComponent.slideReset(delta)
 		CollisionComponent.normalCollider(delta)
 		
@@ -95,6 +99,12 @@ func manage_states(delta:float):
 			if (!MovementComponent.checkCanSlide(true)) or (!MovementComponent.canSlide):
 				if player.is_on_floor(): change_state(STATE.GROUND)
 				#else: change_state(STATE.AIR)
+		
+		STATE.SLAM:
+			MovementComponent.slam(delta)
+			
+			if player.is_on_floor():
+				change_state(STATE.SLIDING)
 
 
 func check_current_state_is(stateName:String):

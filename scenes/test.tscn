@@ -136,7 +136,7 @@ collision_mask = 13
 size = Vector3(37.760864, 38.53147, 3.4726563)
 
 [node name="CSGBox3D19" type="CSGBox3D" parent="." unique_id=1382328457]
-transform = Transform3D(0.70387244, 0.00012076259, 0.71032643, 0.00014625129, 0.99999994, -0.0003149181, -0.7103263, 0.0003255446, 0.7038724, -81.37169, 19.206623, 61.30217)
+transform = Transform3D(0.70387244, 0.00012076259, 0.71032643, 0.00014625129, 0.99999994, -0.0003149181, -0.7103263, 0.0003255446, 0.7038724, -86.37169, 19.206623, 53.30217)
 use_collision = true
 collision_layer = 13
 collision_mask = 13
@@ -183,3 +183,10 @@ use_collision = true
 collision_layer = 13
 collision_mask = 13
 size = Vector3(34.893707, 11.745865, 64.631714)
+
+[node name="CSGBox3D23" type="CSGBox3D" parent="." unique_id=1493844037]
+transform = Transform3D(1, 0, 0, 0, 0.9643203, 0.2647382, 0, -0.2647382, 0.9643203, 79.95062, -0.6105652, -41.386158)
+use_collision = true
+collision_layer = 13
+collision_mask = 13
+size = Vector3(34.893707, 11.745865, 52.198036)

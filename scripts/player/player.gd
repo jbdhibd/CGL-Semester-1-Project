@@ -27,3 +27,6 @@ func _process(delta: float) -> void:
 	Debug.add_debug_value(movementComponent.wallRunTimer, "Wallrun Time: ")
 	Debug.add_debug_value(velocity, "Velocity: ") 
 	Debug.add_debug_value(velocity.y, "Y Velocity: ")
+	Debug.add_debug_value(movementComponent.slideSpeedAmount, "Slide Speed Amount: ")
+	Debug.add_debug_value(movementComponent.checkWallPlane(), "wallrun plane check: ")
+	Debug.add_debug_value(movementComponent.checkWallrunAngle(), "wallrun angle check: ")

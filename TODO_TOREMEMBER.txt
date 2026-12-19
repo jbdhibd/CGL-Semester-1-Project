@@ -4,5 +4,7 @@ TOREMEMBER:
 		also camera effects with movemetns besides wasd not looking so good
 		jump kick animation make it better
 	
-	movement wall direction:
-		when actually on wall not all coordinates are 0 -> use to fix bug
+	wall raycasts need to get collider to get their normal but currently normal is calculated in wallrunning in movement component
+	meaning collisionComponent has to get wall normals
+	and in the future prob also a larger coll shape to more easily detect on floor and on walls
+	^ this is annoying cuz areas cant get is colliding so easily
