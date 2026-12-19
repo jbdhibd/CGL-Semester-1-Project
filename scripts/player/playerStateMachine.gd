@@ -23,9 +23,6 @@ func change_state(newState:STATE):
 		previousState = currentState
 		currentState = newState
 		initialize_state()
-	
-	Debug.add_debug_value(STATE.keys()[currentState], "current state: ")
-	Debug.add_debug_value(STATE.keys()[previousState], "previous state: ")
 
 
 func initialize_state():
@@ -72,21 +69,14 @@ func manage_states(delta:float):
 		STATE.AIR:
 			MovementComponent.air_movement(delta)
 			
-			#Calculate ahead of time
-			MovementComponent.calculatePossibleWallRunDirection()
-			
 			if previousState == STATE.WALLRUNNING and !MovementComponent.canWallrun:
 				if MovementComponent.checkWallPlane() and !MovementComponent.checkWallrunTimeOver():
 					MovementComponent.canWallrun = true
 			
 			var wallrunChecks = MovementComponent.canWallrun and MovementComponent.checkWallrunSpeed() and MovementComponent.checkWallrunInput() and MovementComponent.checkWallrunAngle()
 			
-			if player.is_on_wall_only():
+			if player.is_on_wall_only() or (CollisionComponent.checkWallrunRays() and !player.is_on_floor()):
 				if wallrunChecks:
-				#if (MovementComponent.canWallrun 
-				#and MovementComponent.checkWallrunSpeed()
-				#and MovementComponent.checkWallrunInput() 
-				#and MovementComponent.checkWallrunAngle()):
 					change_state(STATE.WALLRUNNING)
 			
 		STATE.WALLRUNNING:

@@ -20,7 +20,10 @@ func _physics_process(delta: float) -> void:
 
 
 func _process(delta: float) -> void:
-	Debug.add_debug_value(velocity, "velocity: ")
-	Debug.add_debug_value(movementComponent.moveDirection, "move direction: ")
-	Debug.add_debug_value(movementComponent.baseSpeed, "current base speed: ")
-	Debug.add_debug_value(velocity.length(), "current speed: ")
+	Debug.add_debug_value(velocity.length(),"Speed: ")
+	Debug.add_debug_value(movementComponent.baseSpeed, "Base Speed: ")
+	Debug.add_debug_value(stateMachine.STATE.keys()[stateMachine.currentState], "Current State: ")
+	Debug.add_debug_value(stateMachine.STATE.keys()[stateMachine.previousState], "Previous State: ")
+	Debug.add_debug_value(movementComponent.wallRunTimer, "Wallrun Time: ")
+	Debug.add_debug_value(velocity, "Velocity: ") 
+	Debug.add_debug_value(velocity.y, "Y Velocity: ")

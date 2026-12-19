@@ -12,7 +12,7 @@
 
 [sub_resource type="CapsuleShape3D" id="CapsuleShape3D_rhnro"]
 margin = 0.1
-height = 2.5
+height = 3.0
 
 [sub_resource type="CapsuleMesh" id="CapsuleMesh_rhnro"]
 height = 2.5
@@ -24,17 +24,16 @@ script = ExtResource("1_dovo2")
 shape = SubResource("CapsuleShape3D_rhnro")
 
 [node name="CameraPivot" type="Node3D" parent="." unique_id=991121018]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.87, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.15, 0)
 
 [node name="Camera3D" type="Camera3D" parent="CameraPivot" unique_id=1517979441]
 current = true
 fov = 80.0
 
-[node name="PlayerMovementComponent" type="Node" parent="." unique_id=1506505013 node_paths=PackedStringArray("InputComponent", "CameraComponent", "JumpRay")]
+[node name="PlayerMovementComponent" type="Node" parent="." unique_id=1506505013 node_paths=PackedStringArray("InputComponent", "CameraComponent")]
 script = ExtResource("1_8afob")
 InputComponent = NodePath("../PlayerInputComponent")
 CameraComponent = NodePath("../PlayerCameraComponent")
-JumpRay = NodePath("../JumpRay")
 wallRunYPositionCurve = ExtResource("3_0owmy")
 slideFrictionCurve = ExtResource("4_qek5x")
 metadata/_custom_type_script = "uid://bxcnl8bj7vjc7"
@@ -48,10 +47,13 @@ script = ExtResource("4_lvxji")
 pivot = NodePath("../CameraPivot")
 metadata/_custom_type_script = "uid://bytepxe2hl5d7"
 
-[node name="PlayerCollisionComponent" type="Node" parent="." unique_id=1750381888 node_paths=PackedStringArray("collisionShape", "headPosition")]
+[node name="PlayerCollisionComponent" type="Node" parent="." unique_id=1750381888 node_paths=PackedStringArray("collisionShape", "headPosition", "jumpRay", "leftWallRay", "rightWallRay")]
 script = ExtResource("7_5gtgg")
 collisionShape = NodePath("../CollisionShape3D")
 headPosition = NodePath("../CameraPivot")
+jumpRay = NodePath("../Raycasts/JumpRay")
+leftWallRay = NodePath("../Raycasts/LeftWallRay")
+rightWallRay = NodePath("../Raycasts/RightWallRay")
 metadata/_custom_type_script = "uid://bi7ry0og5f0pu"
 
 [node name="STATE_MACHINE" type="Node" parent="." unique_id=1752845841 node_paths=PackedStringArray("MovementComponent", "CameraComponent", "CollisionComponent")]
@@ -60,9 +62,6 @@ MovementComponent = NodePath("../PlayerMovementComponent")
 CameraComponent = NodePath("../PlayerCameraComponent")
 CollisionComponent = NodePath("../PlayerCollisionComponent")
 metadata/_custom_type_script = "uid://b33178ue3eiei"
-
-[node name="JumpRay" type="RayCast3D" parent="." unique_id=2132577770]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.2431265, 0)
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=1635494226]
 
@@ -87,3 +86,21 @@ grow_vertical = 2
 [node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=2087563929]
 visible = false
 mesh = SubResource("CapsuleMesh_rhnro")
+
+[node name="Raycasts" type="Node3D" parent="." unique_id=1725976092]
+metadata/_edit_group_ = true
+
+[node name="JumpRay" type="RayCast3D" parent="Raycasts" unique_id=2132577770]
+target_position = Vector3(0, -2, 0)
+collision_mask = 8
+
+[node name="LeftWallRay" type="RayCast3D" parent="Raycasts" unique_id=1085320841]
+target_position = Vector3(-2, 0, 0)
+collision_mask = 4
+
+[node name="RightWallRay" type="RayCast3D" parent="Raycasts" unique_id=369281568]
+target_position = Vector3(2, 0, 0)
+collision_mask = 4
+
+[node name="HeadCheckRay" type="RayCast3D" parent="Raycasts" unique_id=895132983]
+target_position = Vector3(0, 1.6, 0)

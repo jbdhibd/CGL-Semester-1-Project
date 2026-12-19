@@ -1,6 +1,7 @@
 extends PlayerComponent
 class_name PlayerMovementComponent
 
+
 #NEEDED: ledge grab, wall sliding, maybe mounting but kinda unnecessary
 #jump queueing, camera bobs and effects, crouching
 #maybe make raycasts to detect if on wall too so as to make it feel snappier 
@@ -14,7 +15,6 @@ class_name PlayerMovementComponent
 @export_group("Initialize")
 @export var InputComponent:PlayerInputComponent
 @export var CameraComponent:PlayerCameraComponent
-@export var JumpRay:RayCast3D
 
 
 @export_group("Speeds")
@@ -27,7 +27,7 @@ class_name PlayerMovementComponent
 @export var jumpStrength:float = 17.0
 @export var jumpCoyoteTime:float = 0.25
 @export var bHopSpeedStrength = 0.8 ##Add or reduce the extra speed gained from bunny hopping/jumping and strafing consecutively
-@export var fallGravityMultiplier:float = 0.9 ##When falling, the value of gravity chnages by this ratio so as to make the jump feel tighter
+@export var fallGravityMultiplier:float = 0.9 ##When falling, the value of baseGravity chnages by this ratio so as to make the jump feel tighter
 
 
 @export_group("Friction")
@@ -44,7 +44,7 @@ class_name PlayerMovementComponent
 
 
 @export_group("Wallrunning")
-@export var wallRunSpeed:float = 27.5
+@export var wallRunSpeed:float = 29.5
 @export var wallRunJumpStrength:float = 30.0
 @export var minimumSpeedNeededToWallRun:float = 10.0
 @export var maxWallRunTime:float = 1.8
@@ -55,7 +55,8 @@ class_name PlayerMovementComponent
 
 @export_group("Sliding")
 @export var addedSlideSpeed:float = 20
-@export var minimumSpeedNeededToSlide:float = 15.0
+@export var slideGravityStrength:float = 2.0 ## This is the groundpound
+@export var minimumSpeedNeededToSlide:float = 10.0
 @export var maxSlideTime:float = 1.5 
 @export var slideEndSpeed:float = 5.0 ## Speed at which slide state ends
 @export var slideCooldown:float = 0.5 ##Only happens when a slide is fully exhausted
@@ -65,8 +66,9 @@ class_name PlayerMovementComponent
 
 
 @export_group("Physics")
-@export var gravity = 2.9 ##Negative Y velocity pulling down when player isn't on the ground
+@export var baseGravity = 2.9 ##Negative Y velocity pulling down when player isn't on the ground
 
+var appliedGravity:float
 
 var baseSpeed:float ##Speed used for linear movements
 var aimVelocity:Vector3 ##Velocity using base speed
@@ -80,10 +82,10 @@ var canJump:bool = false
 
 var minWallRunPlaneAmount:float = 1.0 ##Volume between start of wallrun, end, and the new wall is used to determine whether or not the player is allowed to wallrun again
 var wallRunAngleCheck:float = 0.8 ##Dot product check between wall normal and look direction
-var wallRunStartDirection:Vector3
-var possibleWallRunDirection:Vector3
+var wallRunDirection:Vector3
 var startWallRunPosition:Vector3
 var previousWallRunPosition:Vector3
+var wallNormal:Vector3
 var canWallrun:bool = true
 var wallRunTimer:float
 
@@ -104,25 +106,13 @@ func _physics_update(delta: float = 0.0) -> void:
 	jump_movement()
 	
 	player.move_and_slide()
-	
-	Debug.add_debug_value(InputComponent.direction, "input direction: ")
-	Debug.add_debug_value(canJump, "canJump: ")
-	Debug.add_debug_value(canWallrun, "canWallrun: ")
-	Debug.add_debug_value(checkWallPlane(), "getWallPlane: ")
-	Debug.add_debug_value(possibleWallRunDirection, "possibleWallRunDirection")
-	Debug.add_debug_value(-(CameraComponent.cameraDirection), "camera direction negative: ")
-	Debug.add_debug_value(wallRunTimer, "wallruntimer: ")
-	Debug.add_debug_value(slideTime, "slideTime: ")
-	Debug.add_debug_value(slideSpeedAmount, "slideSpeedAmount: ")
-	Debug.add_debug_value(canSlide, "canSlide: ")
-	Debug.add_debug_value(wallRunStartDirection, "wallRunStartDirection: ")
-	Debug.add_debug_value(player.get_wall_normal(), "wall normal: ")
 
 
 func ground_movement(delta:float):
 	playerMaxHeightReached = 0.0
 	
 	gravityVector = Vector3.ZERO
+	appliedGravity = baseGravity
 	canJump = true
 	canWallrun = true
 	baseSpeed = walkSpeed
@@ -143,8 +133,6 @@ func ground_movement(delta:float):
 		var bHopAddedSpeed = groundAccel * baseSpeed * delta
 		bHopAddedSpeed = min(bHopAddedSpeed, bHopVaryingSpeed)
 		player.velocity += bHopAddedSpeed * moveDirection * bHopSpeedStrength
-		
-		Debug.add_debug_value(bHopAddedSpeed*bHopSpeedStrength, "bHopAddedSpeed: ")
 
 
 func air_movement(delta:float):
@@ -155,8 +143,10 @@ func air_movement(delta:float):
 	else:
 		player.velocity = lerp(player.velocity, Vector3.ZERO, airDecel * delta)
 	
-	if player.velocity.y <= 0.0: gravityVector.y -= gravity * fallGravityMultiplier
-	else: gravityVector.y -= gravity
+	if player.velocity.y <= 0.0: appliedGravity = baseGravity * fallGravityMultiplier
+	else: appliedGravity = baseGravity
+	
+	gravityVector.y -= appliedGravity
 	
 	var dotCurrentDirection = player.velocity.dot(moveDirection)
 	var strafeSpeed = baseAirStrafe - dotCurrentDirection
@@ -168,9 +158,6 @@ func air_movement(delta:float):
 	
 	
 	findPlayerMaxHeightReached()
-	
-	Debug.add_debug_value(dotCurrentDirection, "dotCurrentDirection: ")
-	Debug.add_debug_value(strafeSpeed, "additional air speed: ")
 
 
 func jump_movement():
@@ -187,20 +174,18 @@ func wallrunning(delta:float):
 	gravityVector = Vector3.ZERO
 	canJump = false
 	
-	##Stop bug from happening where you can walk along the opposite of the normal
-	if wallRunStartDirection.length() == player.get_wall_normal().length():
-		if wallRunStartDirection == -player.get_wall_normal():
-			var buffer = -wallRunStartDirection.x
-			wallRunStartDirection.x = -wallRunStartDirection.z
-			wallRunStartDirection.z = buffer
+	if wallNormal == Vector3.ZERO:
+		wallNormal = player.get_wall_normal()
+		wallNormal = wallNormal.snappedf(0.001) + Vector3.ZERO
+		wallRunDirection = calculateWallRunDirection()
 	
-	player.velocity = -player.get_wall_normal() * 2
-	player.velocity += Vector3(wallRunStartDirection.x,0,wallRunStartDirection.z) * wallRunSpeed
+	player.velocity = -wallNormal * 2
+	player.velocity += Vector3(wallRunDirection.x,0,wallRunDirection.z) * wallRunSpeed
 	
 	if Input.is_action_just_pressed("jump"):
 		previousWallRunPosition = player.position
 		
-		player.velocity += (Vector3.UP + player.get_wall_normal()).normalized() * wallRunJumpStrength
+		player.velocity += (Vector3.UP + wallNormal).normalized() * wallRunJumpStrength
 		
 		canWallrun = false
 	
@@ -214,7 +199,13 @@ func wallrunning(delta:float):
 
 func sliding(delta:float):
 	if !player.is_on_floor():
-		gravityVector.y -= gravity
+		appliedGravity = baseGravity * slideGravityStrength
+		#if slideSpeedAmount > 1.0:
+			#player.velocity.y -= (addedSlideSpeed)/4
+			#print((addedSlideSpeed/slideSpeedAmount)/4)
+		gravityVector.y -= baseGravity
+	else:
+		appliedGravity = baseGravity
 	
 	if (player.velocity.length() < slideEndSpeed) or slideTime >= maxSlideTime:
 		canSlide = false
@@ -238,6 +229,8 @@ func activateCoyoteTime():
 	await get_tree().create_timer(jumpCoyoteTime).timeout
 	canJump = false
 
+
+## WALLRUNNING ##
 func checkWallPlane() -> bool:
 	var check = abs(startWallRunPosition.dot(previousWallRunPosition.cross(player.global_position)))/1000
 	return check >= minWallRunPlaneAmount
@@ -255,20 +248,23 @@ func checkWallrunInput() -> bool:
 
 func startOfWallRunInitialize():
 	wallRunTimer = 0.0
-	wallRunStartDirection = possibleWallRunDirection
 	startWallRunPosition = player.global_position
+	wallNormal = Vector3.ZERO
 
 func checkWallrunTimeOver():
 	return wallRunTimer >= maxWallRunTime
 
-##Exists to make the wall running direction not be 0 ever and to find the correct x or z direction
-func calculatePossibleWallRunDirection():
-	if (CameraComponent.cameraDirection).x != 0:
-		if abs(CameraComponent.cameraDirection.x) > abs(CameraComponent.cameraDirection.z):
-			possibleWallRunDirection = Vector3(sign(-CameraComponent.cameraDirection.x),0,0)
-	if (CameraComponent.cameraDirection).z != 0:
-		if abs(CameraComponent.cameraDirection.z) > abs(CameraComponent.cameraDirection.x):
-			possibleWallRunDirection = Vector3(0,0,sign(-CameraComponent.cameraDirection.z))
+func calculateWallRunDirection() -> Vector3:
+	var perpVector = (Vector3(-wallNormal.z, 0, wallNormal.x)).normalized()
+	var camDirection = (-CameraComponent.cameraDirection)
+	var dot = perpVector.dot(camDirection)
+	
+	if dot < 0.0: return -perpVector
+	else: return perpVector
+
+#############
+
+## SLIDING ##
 
 func checkCanSlide(isInSlideState:bool = false):
 	if isInSlideState:
@@ -285,6 +281,7 @@ func slideInitialize():
 	
 	slideTime = 0.0
 
+
 func calculatePossibleSlideDirection():
 	if moveDirection!= Vector3.ZERO:
 		slideDirection = moveDirection
@@ -293,6 +290,8 @@ func calculatePossibleSlideDirection():
 func slideReset(delta:float):
 	slideSpeedAmount += delta * slideRechargeStrength
 	slideSpeedAmount = clampf(slideSpeedAmount, slideSpeedPenalty, addedSlideSpeed)
+
+#############
 
 var playerMaxHeightReached:float ##Used for camera fall kick
 ##Used for camera fall kick

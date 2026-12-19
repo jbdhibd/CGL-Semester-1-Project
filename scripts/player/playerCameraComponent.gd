@@ -16,7 +16,7 @@ class_name PlayerCameraComponent
 @export_group("Camera Effects")
 @export_subgroup("Camera WASD Tilt")
 
-@export var forwardTilt:float = 0.4
+@export var forwardTilt:float = 0.6
 @export var sidewaysTilt:float = 0.4
 @export var maxForwardTilt:float = 1.2
 @export var maxSidewaysTilt:float = 1.4
@@ -24,11 +24,18 @@ class_name PlayerCameraComponent
 @export var tiltStopMinSpeed:float = 15
 
 @export_subgroup("Camera Headbob")
-@export var bobSideTilt:float = 0.01
-@export var bobForwardTilt:float = 0.025
-@export var bobFrequency:float = 6.5
-@export var bobHeight:float = 0.01
+@export var bobSideTilt:float = 0.015
+@export var bobForwardTilt:float = 0.03
+@export var bobFrequency:float = 7.5
+@export var bobHeight:float = 0.015
 @export var minimumSpeedForBob:float = 1.5
+
+@export_subgroup("Camera FOV Scaling")
+@export var baseFov = 75
+@export var maxFov = 110
+@export var fovSmoothing:float = 3.6
+@export var fovScaleStrengthReduction:float = 2
+
 
 var enableHeadbob:bool = false
 var enableTilt:bool = true
@@ -76,14 +83,14 @@ func _update(delta: float = 0.0) -> void:
 	if enableHeadbob:
 		cameraBob(delta)
 	
-	cameraLandingEffect(delta)
-	cameraJumpingEffect(delta)
+	#cameraLandingEffect(delta)
+	#cameraJumpingEffect(delta)
 	
 	fovScaling(delta)
 	
-	cameraSlideEffect(delta)
+	#cameraSlideEffect(delta)
 	
-	cameraWallrunEffect(delta)
+	#cameraWallrunEffect(delta)
 	
 	camera.rotation = cameraAngle
 	camera.position.y = cameraOffset.y
@@ -145,16 +152,10 @@ func cameraTilt():
 	cameraAngle.z -= tiltAngle.z
 
 
-var baseFov = 80
-var maxFov = 100
-var fovSmoothing:float = 2.6
-var fovScaleStrength:float = 3.5
 func fovScaling(delta:float):
 	var velocity = Vector2(player.velocity.x, player.velocity.z)
-	camera.fov = lerp(camera.fov, baseFov + velocity.length()/fovScaleStrength, (1 - exp(-fovSmoothing * delta)))
+	camera.fov = lerp(camera.fov, baseFov + velocity.length()/fovScaleStrengthReduction, (1 - exp(-fovSmoothing * delta)))
 	camera.fov = clampf(camera.fov, baseFov, maxFov)
-	
-	Debug.add_debug_value(camera.fov, "fov: ")
 
 
 var fallMaxTime:float = 0.6
@@ -197,12 +198,12 @@ func jumpKick():
 	t.tween_property(self, "jumpKickAngle", Vector3.ZERO, 0.5)
 
 
-var slideTiltMax:float = 0.2
+var slideTiltMax:float = 25
 var slideTiltAmount:float
 var slideTiltSign:float = 1.0
 func cameraSlideEffect(delta:float):
-	cameraAngle.z += lerp(cameraAngle.z, slideTiltMax * slideTiltSign, (1 - exp(-2 * delta))) * slideTiltAmount
-	slideTiltAmount = lerp(slideTiltAmount, 0.0, (1 - exp(-1 * delta)))
+	cameraAngle.z += lerp(cameraAngle.z, deg_to_rad(slideTiltMax * slideTiltSign), (1 - exp(-2 * delta))) * slideTiltAmount
+	slideTiltAmount = lerp(slideTiltAmount, 0.0, (1 - exp(-6 * delta)))
 
 func slideTilt(amount:float = 1.0):
 	slideTiltAmount = amount

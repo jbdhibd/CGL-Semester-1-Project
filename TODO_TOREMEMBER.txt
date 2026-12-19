@@ -1,0 +1,8 @@
+TOREMEMBER:
+	streamline camera animations 
+		using lerps, tweens, and math make it consistent
+		also camera effects with movemetns besides wasd not looking so good
+		jump kick animation make it better
+	
+	movement wall direction:
+		when actually on wall not all coordinates are 0 -> use to fix bug
